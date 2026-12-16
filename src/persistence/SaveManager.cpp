@@ -1,4 +1,4 @@
-﻿#include "SaveManager.h"
+#include "SaveManager.h"
 
 #include <fstream>
 #include <istream>
@@ -17,7 +17,7 @@ bool SaveManager::save(const std::string& path, const GameData& state, std::stri
 	output << "ROBOT_GAME_SAVE 3\n" << state.mode << '\n'
 		<< state.levelNumber << ' ' << state.turnNumber << ' '
 		<< state.movementUsedThisTurn << ' ' << state.difficulty << ' '
-		<< state.modifiers << ' ' << state.abilityUsedThisTurn << '\n';
+		<< state.modifiers.toMask() << ' ' << state.abilityUsedThisTurn << '\n';
 	writeRobot(output, state.player);
 	output << state.level.number << ' ' << state.level.difficulty << ' '
 		<< state.level.rows.size() << ' ' << (state.level.rows.empty() ? 0 : state.level.rows[0].size())
@@ -50,15 +50,18 @@ bool SaveManager::load(const std::string& path, GameData& state, std::string& er
 		return false;
 	}
 	int movementUsedThisTurn = 0;
+	int modifiersMask = 0;
 	int abilityUsedThisTurn = 0;
 	if (!(input >> candidate.mode >> candidate.levelNumber >> candidate.turnNumber
-		>> movementUsedThisTurn >> candidate.difficulty >> candidate.modifiers >> abilityUsedThisTurn) ||
+		>> movementUsedThisTurn >> candidate.difficulty >> modifiersMask >> abilityUsedThisTurn) ||
 		(movementUsedThisTurn != 0 && movementUsedThisTurn != 1) ||
+		modifiersMask < 0 ||
 		(abilityUsedThisTurn != 0 && abilityUsedThisTurn != 1) ||
 		!readRobot(input, candidate.player)) {
 		error = "Save file header or player data is invalid.";
 		return false;
 	}
+	candidate.modifiers.fromMask(static_cast<unsigned int>(modifiersMask));
 	candidate.movementUsedThisTurn = movementUsedThisTurn != 0;
 	candidate.abilityUsedThisTurn = abilityUsedThisTurn != 0;
 	int height = 0;
@@ -147,7 +150,7 @@ bool SaveManager::readRobot(std::istream& input, RobotData& robot) const {
 bool SaveManager::isValid(const GameData& state) const {
 	if ((state.mode != "fixed" && state.mode != "random" && state.mode != "infinite") ||
 		state.levelNumber < 1 || state.turnNumber < 0 || state.difficulty < 1 || state.difficulty > 3 ||
-		state.modifiers < 0 || state.modifiers > 15 || (state.difficulty == 1 && state.modifiers != 0) ||
+		!state.modifiers.isValid() || (state.difficulty == 1 && !state.modifiers.isEmpty()) ||
 		state.level.rows.size() < 5 ||
 		state.level.rows.size() > 30 || state.level.rows[0].size() < 5 || state.level.rows[0].size() > 30 ||
 		state.level.enemies.size() > 20) return false;
@@ -190,6 +193,3 @@ bool SaveManager::isValid(const GameData& state) const {
 	}
 	return true;
 }
-
-
-
