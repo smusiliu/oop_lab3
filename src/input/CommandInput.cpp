@@ -1,4 +1,4 @@
-﻿#include "CommandInput.h"
+#include "CommandInput.h"
 
 #include <fstream>
 #include <set>
@@ -44,6 +44,15 @@ int CommandInput::readDifficulty() {
 		return 2;
 	}
 	return difficulty;
+}
+
+int CommandInput::readMenuChoice() {
+	int choice = -1;
+	if (input_ >> choice) return choice;
+	if (input_.eof()) return 0;
+	input_.clear();
+	input_.ignore(10000, '\n');
+	return -1;
 }
 
 bool CommandInput::loadConfiguration(const std::string& path) {
