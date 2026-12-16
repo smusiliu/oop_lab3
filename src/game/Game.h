@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <algorithm>
 #include <cstdlib>
@@ -9,6 +9,7 @@
 #include "AbilityContext.h"
 #include "AbilityFactory.h"
 #include "CommandInput.h"
+#include "DifficultyModifier.h"
 #include "GameView.h"
 #include "Robot.h"
 #include "SaveManager.h"
@@ -110,7 +111,7 @@ private:
 			view.message("That ability is not available.");
 			return;
 		}
-		if ((state_.modifiers & 1) != 0 && state_.abilityUsedThisTurn) {
+		if (state_.modifiers.has(DifficultyModifier::OneAbilityPerTurn) && state_.abilityUsedThisTurn) {
 			view.message("This difficulty allows one ability use per turn.");
 			return;
 		}
@@ -156,7 +157,7 @@ private:
 		state_.movementUsedThisTurn = false;
 		state_.abilityUsedThisTurn = false;
 		++state_.turnNumber;
-		if ((state_.modifiers & 2) != 0) applyRandomPlayerStatus();
+		if (state_.modifiers.has(DifficultyModifier::ApplyRandomStatusEachTurn)) applyRandomPlayerStatus();
 		state_.player.energy = std::min(state_.player.maximumEnergy, state_.player.energy + 3);
 		if (state_.player.attackBoostTurns > 0) {
 			if (!state_.player.attackBoostFresh) {
@@ -252,7 +253,7 @@ private:
 		}
 		++state_.levelNumber;
 		Robot player(state_.player);
-		if ((state_.modifiers & 4) == 0) player.finishLevel();
+		if (!state_.modifiers.has(DifficultyModifier::PreserveStatusesBetweenLevels)) player.finishLevel();
 		else player.resetLevelPreservingStatuses();
 		state_.player = player.data();
 		state_.movementUsedThisTurn = false;
@@ -287,7 +288,7 @@ private:
 			view.message("Choose an ability number from 1 to 4.");
 			return;
 		}
-		if ((state_.modifiers & 8) != 0) {
+		if (state_.modifiers.has(DifficultyModifier::DisableAbilityUpgrades)) {
 			view.message("Ability upgrades are disabled by this difficulty modifier.");
 			return;
 		}
@@ -341,9 +342,3 @@ private:
 	bool finished_;
 	bool won_;
 };
-
-
-
-
-
-
