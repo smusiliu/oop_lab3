@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <iostream>
 #include <map>
@@ -10,6 +10,7 @@ class CommandInput {
 public:
 	CommandInput(std::istream& input, std::ostream& messages, const std::string& configPath);
 	GameCommand readCommand();
+	int readMenuChoice();
 	int readDifficulty();
 	const char* commandName(GameCommand::Type type) const;
 
