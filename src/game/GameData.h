@@ -1,8 +1,9 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 
 #include "LevelData.h"
+#include "DifficultyModifiers.h"
 #include "RobotData.h"
 
 struct GameData {
@@ -11,7 +12,7 @@ struct GameData {
 	int turnNumber;
 	bool movementUsedThisTurn;
 	int difficulty;
-	int modifiers;
+	DifficultyModifiers modifiers;
 	bool abilityUsedThisTurn;
 	RobotData player;
 	LevelData level;
