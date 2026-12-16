@@ -1,6 +1,7 @@
-﻿#include "Application.h"
+#include <iostream>
+#include "Application.h"
 
 int main() {
-	Application application;
+	Application application(std::cin, std::cout);
 	return application.run();
 }
